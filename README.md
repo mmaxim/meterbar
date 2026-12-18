@@ -1,0 +1,45 @@
+# MeterBar
+
+MeterBar shows CPU usage, memory usage, download and upload speeds, and available disk space in the macOS menu bar. It uses Swift 6, AppKit, and SwiftUI with no third-party dependencies.
+
+<img src="Docs/menu-bar.png" width="306" alt="Sample menu bar showing CPU, memory, download, upload, and free disk space">
+
+Click the readings to see the last minute of activity. Use the sliders button to choose which readings stay in the menu bar. The panel always shows all four, even in icon-only mode. Your choice persists across launches.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Docs/panel-dark.png">
+  <img src="Docs/panel-light.png" width="348" alt="MeterBar panel with example CPU, memory and network charts, startup disk capacity, and an Activity Monitor shortcut">
+</picture>
+
+## Run
+
+Requires macOS 14 or later and Xcode with Swift 6 support. Open **MeterBar.xcodeproj**, select the **MeterBar** scheme and **My Mac**, and press **⌘R**. The app appears in the menu bar and has no Dock icon. Click the readings and choose **Quit MeterBar** to exit.
+
+To build and launch a locally signed release from Terminal, run these commands from the repository root.
+
+```sh
+xcodebuild -project MeterBar.xcodeproj -scheme MeterBar -configuration Release \
+  -destination 'generic/platform=macOS' CONFIGURATION_BUILD_DIR="$PWD/build" build
+open build/MeterBar.app
+```
+
+## Readings
+
+| Metric | Measurement |
+| --- | --- |
+| CPU | Share of elapsed CPU ticks spent in user, system, and nice states across all cores. 100% means all cores are busy. |
+| Memory | Non-purgeable anonymous pages, wired pages, and physical storage used for compressed pages, divided by installed RAM. Cached files are excluded. |
+| Network | Bytes per second across active Wi-Fi and Ethernet interfaces (`en*`). ↓ is download and ↑ is upload. Excluding loopback and tunnel interfaces avoids counting VPN traffic twice. |
+| Free disk | Immediately available bytes on the startup volume. Finder may report more space if it includes purgeable files. The blue bar shows the used fraction. |
+
+CPU, memory, and network refresh about once per second. Disk capacity refreshes every 15 seconds. A dash means a reading is unavailable or waiting for a second sample, such as just after wake. The network graphs scale independently to show changes in each direction.
+
+MeterBar keeps up to 60 readings in memory. It reads local system counters without capturing packets or sending telemetry.
+
+## Tests
+
+```sh
+xcodebuild -project MeterBar.xcodeproj -scheme MeterBar -destination 'platform=macOS' test
+```
+
+The tests cover CPU counter wraparound, memory accounting, network changes, disk capacity, display units, and live sampling on the host Mac.
