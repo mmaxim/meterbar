@@ -55,8 +55,9 @@ struct IPAddressTests {
     }
 
     @Test func usesOnlyWebURLsWithoutEmbeddedCredentials() {
-        let url = "https://example.com:1234/info"
-        #expect(IPAddressLookup.serverURL(url)?.absoluteString == url)
+        for url in ["https://example.com:1234/info", "http://other.example.org:8080/info"] {
+            #expect(IPAddressLookup.serverURL(url)?.absoluteString == url)
+        }
         #expect(IPAddressLookup.serverURL("not a url") == nil)
         #expect(IPAddressLookup.serverURL("file:///etc/hosts") == nil)
         #expect(IPAddressLookup.serverURL("https://user@example.com/info") == nil)

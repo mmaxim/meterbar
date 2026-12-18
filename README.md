@@ -46,13 +46,9 @@ Click **Test** to see the IP returned by the URL in the field. Editing the URL c
 
 MeterBar makes a GET request when the panel opens with a configured server, when you save a server, or when you click **Retry** or **Test**. It expects JSON such as `{"RemoteIP":"203.0.113.42"}`. It clears both readings when the panel closes. The local address works without a server.
 
-Prefer HTTPS. For a server that only supports HTTP, create the Git-ignored file `Config/Local.xcconfig` before building. Replace `example.com` with the server’s hostname only, omitting the port and path. The resulting HTTP exception applies to that hostname in your local build.
+MeterBar accepts HTTP and HTTPS URLs for any host. You can change servers without rebuilding. Older `Config/Local.xcconfig` files are ignored.
 
-```xcconfig
-INFOPLIST_FILE = Config/StaticflareHTTP.plist
-INFOPLIST_PREPROCESS = YES
-INFOPLIST_PREPROCESSOR_DEFINITIONS = STATICFLARE_HTTP_HOST=example.com
-```
+The shared [Info.plist](Config/Info.plist) enables [NSAllowsArbitraryLoads](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads) for the whole app. Prefer HTTPS when available. Plain HTTP leaves the IP lookup unencrypted and the response can be altered in transit.
 
 ## Tests
 
