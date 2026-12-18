@@ -31,17 +31,26 @@ struct IPAddressTests {
         #expect(IPAddressLookup.localAddress(in: state) == "2001:db8::5")
     }
 
-    @Test func readsStaticflareInfo() {
+    @Test func readsStaticflareInfo() throws {
         let v4 = Data(#"{"RemoteIP":"203.0.113.42"}"#.utf8)
         let v6 = Data(#"{"RemoteIP":"2001:db8::23"}"#.utf8)
-        #expect(IPAddressLookup.parseResponse(v4) == "203.0.113.42")
-        #expect(IPAddressLookup.parseResponse(v6) == "2001:db8::23")
+        #expect(try IPAddressLookup.parseResponse(v4, statusCode: 200) == "203.0.113.42")
+        #expect(try IPAddressLookup.parseResponse(v6, statusCode: 200) == "2001:db8::23")
+    }
+
+    @Test func reportsHTTPFailureEvenIfBodyContainsAnAddress() {
+        let data = Data(#"{"RemoteIP":"203.0.113.42"}"#.utf8)
+        #expect(throws: IPAddressLookup.LookupError.httpStatus(503)) {
+            try IPAddressLookup.parseResponse(data, statusCode: 503)
+        }
     }
 
     @Test func rejectsInvalidResponses() {
         for body in ["203.0.113.1", "{}", "<html>Sign in</html>", #"{"RemoteIP":"999.0.0.1"}"#,
                      #"{"RemoteIP":"hello"}"#, #"{"RemoteIP":"203.0.113.22:443"}"#, #"{"RemoteIP":"["}"#] {
-            #expect(IPAddressLookup.parseResponse(Data(body.utf8)) == nil)
+            #expect(throws: IPAddressLookup.LookupError.invalidResponse) {
+                try IPAddressLookup.parseResponse(Data(body.utf8), statusCode: 200)
+            }
         }
     }
 

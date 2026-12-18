@@ -5,7 +5,7 @@ struct AddressRow: View {
     let symbol: String
     let address: String?
     var checking = false
-    var retry: (() -> Void)?
+    var retry: (@MainActor () -> Void)?
     @State private var copied = false
 
     var body: some View {

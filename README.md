@@ -40,9 +40,11 @@ MeterBar keeps up to 60 readings in memory. It reads local system counters witho
 
 **Local IP** comes from the Mac’s Wi-Fi or Ethernet configuration. MeterBar prefers IPv4 and falls back to IPv6. **Remote IP** is the address your [Staticflare](https://github.com/mmaxim/staticflare) server sees, which may be a VPN exit address.
 
-Open the sliders menu and choose **Set server…** to add or edit the Staticflare client’s full `/info` URL. Press **⌘V** to paste into the selection or click **Paste** to replace the entire address, then click **Save**. If no URL is saved in the app’s preferences, MeterBar also checks the `STATICFLARE_IPURL` environment variable.
+Open the sliders menu and choose **Set server…** to add or edit the Staticflare client’s full `/info` URL. Press **⌘V** to paste into the selection or click **Paste** to replace the entire address.
 
-MeterBar makes a GET request when the panel opens or you retry. It expects JSON such as `{"RemoteIP":"203.0.113.42"}`. It clears both readings when the panel closes. With no server configured, the local address still works and MeterBar skips the request.
+Click **Test** to see the IP returned by the URL in the field. Editing the URL clears the result. Only **Save** changes the configured server. If no URL is saved in the app’s preferences, MeterBar also checks the `STATICFLARE_IPURL` environment variable.
+
+MeterBar makes a GET request when the panel opens with a configured server, when you save a server, or when you click **Retry** or **Test**. It expects JSON such as `{"RemoteIP":"203.0.113.42"}`. It clears both readings when the panel closes. The local address works without a server.
 
 Prefer HTTPS. For a server that only supports HTTP, create the Git-ignored file `Config/Local.xcconfig` before building. Replace `example.com` with the server’s hostname only, omitting the port and path. The resulting HTTP exception applies to that hostname in your local build.
 

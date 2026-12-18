@@ -49,7 +49,19 @@ enum IPAddressLookup {
         return url
     }
 
-    static func remoteAddress(from url: URL) async -> String? {
+    enum LookupError: LocalizedError, Equatable {
+        case httpStatus(Int)
+        case invalidResponse
+
+        var errorDescription: String? {
+            switch self {
+            case .httpStatus(let status): "Server returned HTTP \(status)."
+            case .invalidResponse: "No valid RemoteIP in the server response."
+            }
+        }
+    }
+
+    static func remoteAddress(from url: URL) async throws -> String {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCache = nil
         configuration.httpShouldSetCookies = false
@@ -57,20 +69,23 @@ enum IPAddressLookup {
         configuration.timeoutIntervalForResource = 6
         let session = URLSession(configuration: configuration)
         defer { session.finishTasksAndInvalidate() }
-        guard let (data, response) = try? await session.data(from: url),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return parseResponse(data)
+        let (data, response) = try await session.data(from: url)
+        guard let http = response as? HTTPURLResponse else { throw LookupError.invalidResponse }
+        return try parseResponse(data, statusCode: http.statusCode)
     }
 
-    static func parseResponse(_ data: Data) -> String? {
+    static func parseResponse(_ data: Data, statusCode: Int) throws -> String {
         struct Info: Decodable {
             let remoteIP: String
             enum CodingKeys: String, CodingKey { case remoteIP = "RemoteIP" }
         }
-        guard data.count <= 4096, let info = try? JSONDecoder().decode(Info.self, from: data) else { return nil }
+        guard statusCode == 200 else { throw LookupError.httpStatus(statusCode) }
+        guard data.count <= 4096, let info = try? JSONDecoder().decode(Info.self, from: data) else {
+            throw LookupError.invalidResponse
+        }
         let address = info.remoteIP.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !address.contains("%"), !address.utf8.contains(0),
-              IPv4Address(address) != nil || IPv6Address(address) != nil else { return nil }
+              IPv4Address(address) != nil || IPv6Address(address) != nil else { throw LookupError.invalidResponse }
         return address
     }
 }

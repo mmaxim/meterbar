@@ -26,7 +26,7 @@ final class Monitor {
         guard let endpoint = IPAddressLookup.endpoint else { return }
         checkingIP = true
         lookup = Task {
-            let result = await IPAddressLookup.remoteAddress(from: endpoint)
+            let result = try? await IPAddressLookup.remoteAddress(from: endpoint)
             guard !Task.isCancelled else { return }
             remoteIP = result
             checkingIP = false
