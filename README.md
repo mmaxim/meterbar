@@ -4,7 +4,7 @@ MeterBar shows CPU usage, memory usage, download and upload speeds, and availabl
 
 <img src="Docs/menu-bar.png" width="327" alt="Sample menu bar showing CPU, memory, download, upload, and free disk space in percent and GB">
 
-Click the readings to see the last minute of activity. Use the sliders button to choose which readings stay in the menu bar. The panel always shows all four, even in icon-only mode. Your choice persists across launches.
+Click the readings to see the last minute of activity and your local and remote IP addresses. Click either address to copy it. Use the sliders button to choose which readings stay in the menu bar. The panel always shows all four metrics, even in icon-only mode. Your choice persists across launches.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="Docs/panel-dark.png">
@@ -36,10 +36,26 @@ CPU, memory, and network refresh about once per second. Disk capacity refreshes 
 
 MeterBar keeps up to 60 readings in memory. It reads local system counters without capturing packets or sending telemetry.
 
+## IP addresses
+
+**Local IP** comes from the Mac’s Wi-Fi or Ethernet configuration. MeterBar prefers IPv4 and falls back to IPv6. **Remote IP** is the address your [Staticflare](https://github.com/mmaxim/staticflare) server sees, which may be a VPN exit address.
+
+To configure the server, click **Set server…** beside Remote IP and enter the same full `/info` URL used by the Staticflare client. You can also set the `STATICFLARE_IPURL` environment variable if no URL is saved in the app’s preferences.
+
+MeterBar makes a GET request when the panel opens or you retry. It expects JSON such as `{"RemoteIP":"203.0.113.42"}`. It clears both readings when the panel closes. With no server configured, the local address still works and MeterBar skips the request.
+
+Prefer HTTPS. For a server that only supports HTTP, create the Git-ignored file `Config/Local.xcconfig` before building. Replace `example.com` with the server’s hostname only, omitting the port and path. The resulting HTTP exception applies to that hostname in your local build.
+
+```xcconfig
+INFOPLIST_FILE = Config/StaticflareHTTP.plist
+INFOPLIST_PREPROCESS = YES
+INFOPLIST_PREPROCESSOR_DEFINITIONS = STATICFLARE_HTTP_HOST=example.com
+```
+
 ## Tests
 
 ```sh
 xcodebuild -project MeterBar.xcodeproj -scheme MeterBar -destination 'platform=macOS' test
 ```
 
-The tests cover CPU counter wraparound, memory accounting, network changes, disk capacity, display units, and live sampling on the host Mac.
+The tests cover CPU counter wraparound, memory accounting, network changes, IP selection, Staticflare response parsing, disk capacity, display units, and live sampling on the host Mac.

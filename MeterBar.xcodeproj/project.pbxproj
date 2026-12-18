@@ -6,6 +6,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
+		A10000000000000000000003 /* MeterBar.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/MeterBar.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000001 /* MeterBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = MeterBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000002 /* MeterBarTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = MeterBarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +24,7 @@
 				A20000000000000000000001 /* MeterBar */,
 				A20000000000000000000002 /* Core */,
 				A20000000000000000000003 /* Tests */,
+				A10000000000000000000003 /* MeterBar.xcconfig */,
 				A30000000000000000000002 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -147,16 +149,8 @@
 		};
 		A70000000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000003 /* MeterBar.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_HARDENED_RUNTIME = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_LSUIElement = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.mmaxim.MeterBar;
-				PRODUCT_NAME = MeterBar;
 			};
 			name = Debug;
 		};
@@ -171,16 +165,8 @@
 		};
 		A70000000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000003 /* MeterBar.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_HARDENED_RUNTIME = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_LSUIElement = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = io.github.mmaxim.MeterBar;
-				PRODUCT_NAME = MeterBar;
 			};
 			name = Release;
 		};

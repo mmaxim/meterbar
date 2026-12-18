@@ -15,6 +15,31 @@ final class Monitor {
     }
 
     @ObservationIgnored var onChange: (() -> Void)?
+    @ObservationIgnored private var lookup: Task<Void, Never>?
+    private(set) var localIP: String?
+    private(set) var remoteIP: String?
+    private(set) var checkingIP = false
+
+    func refreshAddresses() {
+        clearAddresses()
+        localIP = IPAddressLookup.localAddress()
+        guard let endpoint = IPAddressLookup.endpoint else { return }
+        checkingIP = true
+        lookup = Task {
+            let result = await IPAddressLookup.remoteAddress(from: endpoint)
+            guard !Task.isCancelled else { return }
+            remoteIP = result
+            checkingIP = false
+        }
+    }
+
+    func clearAddresses() {
+        lookup?.cancel()
+        lookup = nil
+        checkingIP = false
+        localIP = nil
+        remoteIP = nil
+    }
 
     func record(_ reading: Reading) {
         if history.count == Self.capacity { history.removeFirst() }
@@ -28,7 +53,7 @@ final class Monitor {
 }
 
 @main @MainActor
-final class MeterBar: NSObject, NSApplicationDelegate {
+final class MeterBar: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private let monitor = Monitor()
     private let sampler = SystemSampler()
     private let popover = NSPopover()
@@ -46,6 +71,7 @@ final class MeterBar: NSObject, NSApplicationDelegate {
         status.button?.target = self
         status.button?.action = #selector(togglePopover)
         popover.behavior = .transient
+        popover.delegate = self
         popover.contentViewController = NSHostingController(rootView: Dashboard(monitor: monitor))
         monitor.onChange = { [weak self] in self?.refreshStatus() }
         refreshStatus()
@@ -65,6 +91,14 @@ final class MeterBar: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         updates?.cancel()
+    }
+
+    func popoverWillShow(_ notification: Notification) {
+        monitor.refreshAddresses()
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        monitor.clearAddresses()
     }
 
     private func refreshStatus() {

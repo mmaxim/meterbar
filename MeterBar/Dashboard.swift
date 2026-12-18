@@ -21,6 +21,9 @@ struct Dashboard: View {
             VStack(spacing: 10) {
                 traffic("Download", symbol: "arrow.down", color: .teal, key: \.download)
                 traffic("Upload", symbol: "arrow.up", color: .orange, key: \.upload)
+                AddressRow(title: "Local IP", symbol: "desktopcomputer", address: monitor.localIP)
+                AddressRow(title: "Remote IP", symbol: "globe", address: monitor.remoteIP,
+                           checking: monitor.checkingIP, retry: monitor.refreshAddresses)
             }
             Divider()
             storage
