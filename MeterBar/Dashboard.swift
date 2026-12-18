@@ -51,14 +51,16 @@ struct Dashboard: View {
                     }
                 }
                 .pickerStyle(.inline)
+                Divider()
+                Button("Set server…") { ServerDialog.configure(onSave: monitor.refreshAddresses) }
             } label: {
                 Image(systemName: "slider.horizontal.3")
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("Choose menu bar readings")
-            .accessibilityLabel("Choose menu bar readings")
+            .help("MeterBar settings")
+            .accessibilityLabel("MeterBar settings")
         }
     }
 

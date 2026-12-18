@@ -40,7 +40,7 @@ MeterBar keeps up to 60 readings in memory. It reads local system counters witho
 
 **Local IP** comes from the Mac’s Wi-Fi or Ethernet configuration. MeterBar prefers IPv4 and falls back to IPv6. **Remote IP** is the address your [Staticflare](https://github.com/mmaxim/staticflare) server sees, which may be a VPN exit address.
 
-To configure the server, click **Set server…** beside Remote IP and enter the same full `/info` URL used by the Staticflare client. You can also set the `STATICFLARE_IPURL` environment variable if no URL is saved in the app’s preferences.
+Open the sliders menu and choose **Set server…** to add or edit the Staticflare client’s full `/info` URL. Press **⌘V** to paste into the selection or click **Paste** to replace the entire address, then click **Save**. If no URL is saved in the app’s preferences, MeterBar also checks the `STATICFLARE_IPURL` environment variable.
 
 MeterBar makes a GET request when the panel opens or you retry. It expects JSON such as `{"RemoteIP":"203.0.113.42"}`. It clears both readings when the panel closes. With no server configured, the local address still works and MeterBar skips the request.
 
