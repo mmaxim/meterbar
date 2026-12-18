@@ -107,28 +107,27 @@ struct Dashboard: View {
                 Text("Startup disk")
                 Spacer()
                 if let disk = reading.disk {
-                    Text("\(Format.disk(disk.available)) free").fontWeight(.semibold)
+                    Text(Format.freeSpace(disk)).fontWeight(.semibold)
                 } else {
                     Text("Unavailable").foregroundStyle(.secondary)
                 }
             }
-            if let disk = reading.disk {
-                GeometryReader { geometry in
-                    Capsule().fill(.primary.opacity(0.1))
-                        .overlay(alignment: .leading) {
-                            Capsule().fill(.blue)
-                                .frame(width: geometry.size.width * disk.usedFraction)
-                        }
-                }
-                .frame(height: 6)
-                HStack {
-                    Text("\(Format.percent(disk.usedFraction)) used")
-                    Spacer()
-                    Text("\(Format.disk(disk.total)) total")
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            // Reserve the same height while the first disk reading is pending.
+            GeometryReader { geometry in
+                Capsule().fill(.primary.opacity(0.1))
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(.blue)
+                            .frame(width: geometry.size.width * (reading.disk?.usedFraction ?? 0))
+                    }
             }
+            .frame(height: 6)
+            HStack {
+                Text(reading.disk.map { "\($0.usedPercent)% used" } ?? "—")
+                Spacer()
+                Text("\(Format.disk(reading.disk?.total)) total")
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
     }

@@ -16,6 +16,10 @@ enum Format {
         return scaled(Double(bytes), compact: compact)
     }
 
+    static func freeSpace(_ space: DiskSpace) -> String {
+        "\(disk(space.available)) (\(space.availablePercent)% free)"
+    }
+
     static func rate(_ bytesPerSecond: Double?) -> String {
         guard let bytesPerSecond else { return "—" }
         return scaled(bytesPerSecond, compact: true) + "/s"
@@ -45,7 +49,7 @@ extension Reading {
             "Memory \(Format.percent(memory?.fraction))",
             "Download \(Format.rate(network?.download))",
             "Upload \(Format.rate(network?.upload))",
-            "Disk free \(Format.disk(disk?.available))"
+            "Disk \(disk.map(Format.freeSpace) ?? "—")"
         ].joined(separator: "  ·  ")
     }
 }

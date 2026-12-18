@@ -78,12 +78,15 @@ final class MeterBar: NSObject, NSApplicationDelegate {
     }
 
     @objc private func togglePopover() {
-        guard let button = status.button else { return }
+        guard let button = status.button, let view = popover.contentViewController?.view else { return }
         if popover.isShown {
             popover.performClose(nil)
         } else {
+            // AppKit positions the popover before the hosting view finishes its first layout.
+            // Measure it now so growing from the default size can't push the header offscreen.
+            popover.contentSize = view.fittingSize
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-            popover.contentViewController?.view.window?.makeKey()
+            view.window?.makeKey()
         }
     }
 }

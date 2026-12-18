@@ -16,11 +16,12 @@ enum StatusImage {
             return icon
         }
 
+        let diskWidth: CGFloat = 54
         let width: CGFloat = switch mode {
-        case .all: 184
+        case .all: 144 + diskWidth
         case .system: 56
         case .network: 70
-        case .disk, .icon: 40
+        case .disk, .icon: diskWidth
         }
         let image = NSImage(size: NSSize(width: width, height: 22), flipped: true) { _ in
             func draw(_ text: String, x: CGFloat, row: Int, width: CGFloat,
@@ -59,8 +60,9 @@ enum StatusImage {
             }
             if mode == .all || mode == .disk || mode == .icon {
                 let x: CGFloat = mode == .all ? 144 : 0
-                draw("FREE", x: x, row: 0, width: 40, label: true, align: .center)
-                draw(Format.disk(reading.disk?.available, compact: true), x: x, row: 1, width: 40, align: .center)
+                let free = reading.disk.map { "\($0.availablePercent)% FREE" } ?? "FREE"
+                draw(free, x: x, row: 0, width: diskWidth, label: true, align: .center)
+                draw(Format.disk(reading.disk?.available, compact: true), x: x, row: 1, width: diskWidth, align: .center)
             }
             return true
         }

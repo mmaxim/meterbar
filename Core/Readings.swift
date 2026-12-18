@@ -33,7 +33,10 @@ struct MemoryUsage: Sendable {
 struct DiskSpace: Sendable {
     let available: Int
     let total: Int
-    var usedFraction: Double { 1 - Double(available) / Double(total) }
+    var availableFraction: Double { Double(available) / Double(total) }
+    var usedFraction: Double { 1 - availableFraction }
+    var availablePercent: Int { Int((availableFraction * 100).rounded()) }
+    var usedPercent: Int { 100 - availablePercent }
 
     init?(available: Int, total: Int) {
         guard total > 0, (0...total).contains(available) else { return nil }

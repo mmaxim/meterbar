@@ -2,7 +2,7 @@
 
 MeterBar shows CPU usage, memory usage, download and upload speeds, and available disk space in the macOS menu bar. It uses Swift 6, AppKit, and SwiftUI with no third-party dependencies.
 
-<img src="Docs/menu-bar.png" width="306" alt="Sample menu bar showing CPU, memory, download, upload, and free disk space">
+<img src="Docs/menu-bar.png" width="327" alt="Sample menu bar showing CPU, memory, download, upload, and free disk space in percent and GB">
 
 Click the readings to see the last minute of activity. Use the sliders button to choose which readings stay in the menu bar. The panel always shows all four, even in icon-only mode. Your choice persists across launches.
 
@@ -30,7 +30,7 @@ open build/MeterBar.app
 | CPU | Share of elapsed CPU ticks spent in user, system, and nice states across all cores. 100% means all cores are busy. |
 | Memory | Non-purgeable anonymous pages, wired pages, and physical storage used for compressed pages, divided by installed RAM. Cached files are excluded. |
 | Network | Bytes per second across active Wi-Fi and Ethernet interfaces (`en*`). ↓ is download and ↑ is upload. Excluding loopback and tunnel interfaces avoids counting VPN traffic twice. |
-| Free disk | Immediately available bytes on the startup volume. Finder may report more space if it includes purgeable files. The blue bar shows the used fraction. |
+| Free disk | Available space on the startup volume, shown as a percentage and a byte count. Finder may report more space if it includes purgeable files. The blue bar shows the used fraction. |
 
 CPU, memory, and network refresh about once per second. Disk capacity refreshes every 15 seconds. A dash means a reading is unavailable or waiting for a second sample, such as just after wake. The network graphs scale independently to show changes in each direction.
 

@@ -53,6 +53,17 @@ struct MetricsTests {
         #expect(DiskSpace(available: 0, total: 0) == nil)
     }
 
+    @Test func diskShowsAvailableSpaceAndComplementaryPercentages() throws {
+        let disk = try #require(DiskSpace(available: 580_000_000_000, total: 2_000_000_000_000))
+        #expect(Format.freeSpace(disk) == "580 GB (29% free)")
+        #expect(disk.usedPercent == 71)
+        #expect(Reading(disk: disk).summary.contains("29% free"))
+        let halfStep = try #require(DiskSpace(available: 1, total: 8))
+        #expect(halfStep.availablePercent + halfStep.usedPercent == 100)
+        #expect(DiskSpace(available: 0, total: 100)?.availablePercent == 0)
+        #expect(DiskSpace(available: 100, total: 100)?.availablePercent == 100)
+    }
+
     @Test func formatsRatesCapacityAndMissingReadings() {
         #expect(Format.rate(0) == "0 B/s")
         #expect(Format.rate(999.8) == "1 KB/s")
